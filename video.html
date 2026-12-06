@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Video Studio - AI Video Creator</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.video-page{max-width:1000px;margin:0 auto;padding:20px}
+.video-page h1{font-size:32px} .video-page h1 span{color:#00e5ff}
+.controls{background:#1e1e30;padding:18px;border-radius:14px;margin:15px 0;display:grid;gap:12px}
+.controls input,.controls select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0f0f1a;color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{padding:14px;border:none;border-radius:10px;font-weight:700;cursor:pointer}
+.btn-primary{background:#00e5ff;color:#000} .btn-dark{background:#333;color:#fff} .btn-green{background:#00ff88;color:#000}
+#stage{width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;position:relative}
+#videoCanvas{width:100%;height:100%;display:block}
+#subtitle{position:absolute;bottom:20px;left:0;right:0;text-align:center;color:#fff;font-size:22px;font-weight:700;text-shadow:2px 2px 4px #000;padding:0 20px}
+.script-box{background:#1e1e30;padding:15px;border-radius:12px;white-space:pre-wrap;line-height:1.6;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="video-page">
+  <a href="index.html" style="color:#00e5ff">← Back to Chat</a>
+  <h1>🎬 Nova <span>Video Studio</span></h1>
+  <p>Create YouTube videos from just a prompt. Free, no watermark, works on GitHub Pages.</p>
+  <div class="controls">
+    <input id="videoPrompt" placeholder="e.g. Create a video of Indian History" value="Create a video of Indian History">
+    <div class="row">
+      <select id="avatarStyle">
+        <option value="anime">Anime Girl - Animated</option>
+        <option value="anime-boy">Anime Boy - Animated</option>
+        <option value="human">Human Teacher - Realistic Style</option>
+        <option value="robot">Robot AI Teacher</option>
+      </select>
+      <select id="voiceSelect"><option>Loading voices...</option></select>
+    </div>
+    <div class="row">
+      <select id="duration"><option value="30">30 Seconds</option><option value="60" selected>60 Seconds - YouTube Short</option><option value="120">120 Seconds</option></select>
+      <select id="videoMode"><option value="explainer">Mode 1: Animated Explainer (Instant + Free)</option><option value="cinematic">Mode 2: AI Cinematic Clip (Hugging Face - 5 sec)</option></select>
+    </div>
+    <input id="hfKey" type="password" placeholder="Hugging Face Token (only for Mode 2) - hf_... Get free at huggingface.co/settings/tokens">
+    <div class="row">
+      <button class="btn btn-primary" onclick="generateVideo()">✨ Generate Script + Video</button>
+      <button class="btn btn-green" onclick="startRecording()">🔴 Start Recording + Speak</button>
+    </div>
+    <div class="row">
+      <button class="btn btn-dark" onclick="stopRecording()">⏹️ Stop & Download Video (.webm)</button>
+      <button class="btn btn-dark" onclick="playPreview()">▶️ Preview Voice Only</button>
+    </div>
+    <p id="videoStatus">Ready. Type prompt → Generate → Record</p>
+  </div>
+  <div id="stage">
+    <canvas id="videoCanvas" width="1280" height="720"></canvas>
+    <div id="subtitle"></div>
+  </div>
+  <div id="cinematicBox" style="display:none;margin-top:15px">
+    <video id="cinematicVideo" controls style="width:100%;border-radius:14px"></video>
+    <a id="cinematicDownload" download="cinematic.mp4" style="color:#00e5ff">Download Cinematic Clip</a>
+  </div>
+  <div class="script-box" id="scriptBox">Your AI script will appear here...</div>
+</div>
+<script src="video.js"></script>
+</body>
+</html>
