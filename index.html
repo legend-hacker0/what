@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova AI - Chat + Video</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0f0f1a;color:#fff}
+.app{display:flex;height:100vh}
+.sidebar{width:290px;background:#151524;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;flex-shrink:0}
+.logo{font-size:24px;font-weight:800}
+button,.tab{padding:12px;border:none;border-radius:10px;font-weight:700;cursor:pointer}
+#newChatBtn{background:#00e5ff;color:#000}
+.tab{background:#222244;color:#fff} .tab.active{background:#ff2e88}
+.settings{background:#0f0f1a;border:2px solid #00e5ff;padding:12px;border-radius:10px}
+.settings input,.settings select{width:100%;padding:11px;margin-top:6px;border-radius:8px;border:1px solid #333;background:#1e1e30;color:#fff}
+.settings a{display:block;color:#00e5ff;font-size:13px;margin-top:7px;text-decoration:none}
+.chat-area{flex:1;display:flex;flex-direction:column;min-width:0}
+header{padding:12px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
+#menuBtn{display:none;width:42px;height:42px;border-radius:8px;background:#00e5ff;font-size:20px}
+.chat-box{flex:1;overflow-y:auto;padding:20px;max-width:850px;width:100%;margin:0 auto}
+.welcome{text-align:center;margin-top:50px}.welcome h1{font-size:38px}.welcome h1 span{color:#00e5ff}.welcome p{color:#aaa;margin:12px}
+.msg{margin:12px 0;display:flex}.msg.user{justify-content:flex-end}
+.bubble{max-width:80%;padding:13px 15px;border-radius:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg.user .bubble{background:#00e5ff;color:#000}.msg.ai .bubble{background:#1e1e30}
+.input-area{max-width:850px;width:100%;margin:0 auto;padding:12px;display:flex;gap:8px}
+#userInput{flex:1;padding:13px;border-radius:12px;border:1px solid #333;background:#1e1e30;color:#fff;resize:none;outline:none}
+#sendBtn{width:50px;height:50px;border-radius:50%;background:#00e5ff;font-size:20px}
+#stage{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;position:relative;overflow:hidden;display:none}
+#videoCanvas{width:100%;height:100%;display:block}
+#subtitle{position:absolute;bottom:15px;left:0;right:0;text-align:center;font-weight:700;text-shadow:2px 2px 4px #000}
+.video-controls{display:none;gap:8px;flex-direction:column;margin-top:10px}
+.video-controls input,.video-controls select{width:100%;padding:11px;border-radius:8px;border:1px solid #333;background:#1e1e30;color:#fff}
+@media(max-width:700px){#menuBtn{display:block}.sidebar{position:fixed;left:-310px;top:0;bottom:0;z-index:100}.sidebar.open{left:0}.welcome h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+<div class="logo">✨ Nova AI</div>
+<button id="newChatBtn" onclick="newChat()">+ New Chat</button>
+<button class="tab active" id="tabChat" onclick="showTab('chat')">💬 Chat</button>
+<button class="tab" id="tabVideo" onclick="showTab('video')">🎬 Create Video</button>
+<div class="settings">
+<label>🔑 PASTE YOUR FREE KEY HERE</label>
+<input type="password" id="apiKeyInput" placeholder="Gemini Key - paste here">
+<input type="password" id="groqKeyInput" placeholder="Groq Key (optional)">
+<input type="password" id="openRouterKeyInput" placeholder="OpenRouter Key (optional)">
+<select id="modelSelect"><option value="auto">Auto Fallback</option><option value="gemini">Gemini</option><option value="groq">Groq Fast</option><option value="openrouter">OpenRouter</option></select>
+<a href="https://aistudio.google.com/apikey" target="_blank">Get Gemini Key Free →</a>
+<a href="https://console.groq.com/keys" target="_blank">Get Groq Key Free →</a>
+<small style="color:#aaa">Key saves automatically in your browser.</small>
+</div>
+<div id="historyList"></div>
+</aside>
+<main class="chat-area">
+<header><button id="menuBtn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><span style="color:#00ff88">● Online</span><span id="modelBadge">Auto</span></header>
+<div id="chatBox" class="chat-box">
+<div class="welcome" id="welcome"><h1>Hello, I'm <span>Nova AI</span></h1><p>Chat like Meta AI + Create YouTube Videos. Tap ☰ to paste your API Key.</p><p><button onclick="showTab('video')" style="background:#ff2e88;color:#fff">🎬 Create Video →</button></p></div>
+<div id="stage"><canvas id="videoCanvas" width="1280" height="720"></canvas><div id="subtitle"></div></div>
+<div class="video-controls" id="videoControls">
+<input id="videoPrompt" value="Create a video of Indian History">
+<select id="avatarStyle"><option value="anime">Anime Girl</option><option value="anime-boy">Anime Boy</option><option value="human">Human Teacher</option></select>
+<button onclick="generateVideo()" style="background:#00e5ff;color:#000">✨ Generate Script</button>
+<button onclick="startRecording()" style="background:#00ff88;color:#000">🔴 Record + Speak & Download</button>
+<button onclick="stopRecording()" style="background:#333;color:#fff">⏹️ Stop</button>
+<p id="videoStatus">Ready</p><div id="scriptBox" style="background:#1e1e30;padding:12px;border-radius:10px;white-space:pre-wrap"></div>
+</div>
+</div>
+<div class="input-area"><textarea id="userInput" placeholder="Ask anything... or type create video" rows="1"></textarea><button id="sendBtn" onclick="send()">➤</button></div>
+</main>
+</div>
+<script>
+let GEMINI_KEY=localStorage.getItem('gemini_key')||"",GROQ_KEY=localStorage.getItem('groq_key')||"",OPENROUTER_KEY=localStorage.getItem('openrouter_key')||"";
+document.getElementById('apiKeyInput').value=GEMINI_KEY;document.getElementById('groqKeyInput').value=GROQ_KEY;document.getElementById('openRouterKeyInput').value=OPENROUTER_KEY;
+document.getElementById('apiKeyInput').onchange=e=>{GEMINI_KEY=e.target.value;localStorage.setItem('gemini_key',GEMINI_KEY);alert("Key Saved! ✅")};
+document.getElementById('groqKeyInput').onchange=e=>{GROQ_KEY=e.target.value;localStorage.setItem('groq_key',GROQ_KEY)};
+document.getElementById('openRouterKeyInput').onchange=e=>{OPENROUTER_KEY=e.target.value;localStorage.setItem('openrouter_key',OPENROUTER_KEY)};
+let chats=JSON.parse(localStorage.getItem('nova_chats')||"[]"),currentChat=[],currentId=Date.now();
+const chatBox=document.getElementById('chatBox'),userInput=document.getElementById('userInput');
+function showTab(t){document.getElementById('tabChat').classList.toggle('active',t==='chat');document.getElementById('tabVideo').classList.toggle('active',t==='video');document.getElementById('stage').style.display=t==='video'?'block':'none';document.getElementById('videoControls').style.display=t==='video'?'flex':'none';if(window.innerWidth<700)document.getElementById('sidebar').classList.remove('open');}
+function addMsg(role,text){let w=document.getElementById('welcome');if(w)w.remove();let d=document.createElement('div');d.className='msg '+role;d.innerHTML='<div class="bubble"></div>';d.querySelector('.bubble').innerText=text;chatBox.appendChild(d);chatBox.scrollTop=chatBox.scrollHeight;return d;}
+async function callGemini(p){let r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${GEMINI_KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:"You are Nova AI, helpful like Meta AI.\nUser: "+p}]}]})});let d=await r.json();if(!r.ok)throw new Error("Gemini");return d.candidates[0].content.parts[0].text;}
+async function callGroq(p){let r=await fetch(`https://api.groq.com/openai/v1/chat/completions`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_KEY}`},body:JSON.stringify({model:"openai/gpt-oss-120b",messages:[{role:"user",content:p}]})});let d=await r.json();if(!r.ok)throw new Error("Groq");return d.choices[0].message.content;}
+async function callOpenRouter(p){let r=await fetch(`https://openrouter.ai/api/v1/chat/completions`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${OPENROUTER_KEY}`},body:JSON.stringify({model:"openrouter/free",messages:[{role:"user",content:p}]})});let d=await r.json();if(!r.ok)throw new Error("OR");return d.choices[0].message.content;}
+async function askAI(p){let m=document.getElementById('modelSelect').value;let tries=m==='gemini'?['gemini']:m==='groq'?['groq']:m==='openrouter'?['openrouter']:['gemini','groq','openrouter'];for(let t of tries){try{if(t==='gemini'&&GEMINI_KEY)return await callGemini(p);if(t==='groq'&&GROQ_KEY)return await callGroq(p);if(t==='openrouter'&&OPENROUTER_KEY)return await callOpenRouter(p);}catch(e){continue;}}return "⚠️ Please tap ☰ and paste at least 1 free API key.\nGet Gemini: https://aistudio.google.com/apikey";}
+async function send(){let text=userInput.value.trim();if(!text)return;if(text.toLowerCase().includes("video")){addMsg('user',text);addMsg('ai',"🎬 Opening Video Studio...");showTab('video');userInput.value="";return;}addMsg('user',text);userInput.value="";let l=addMsg('ai','Thinking... ✨');let rep=await askAI(text);l.querySelector('.bubble').innerText=rep;}
+function newChat(){location.reload();}
+userInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+// VIDEO PART
+let canvas=document.getElementById('videoCanvas'),ctx=canvas.getContext('2d'),subtitleEl=document.getElementById('subtitle'),scenes=[],sceneIndex=0,isSpeaking=false,recorder,chunks=[];
+function draw(t){ctx.fillStyle='#1a1a3a';ctx.fillRect(0,0,1280,720);ctx.fillStyle='#fff';ctx.font='bold 36px Arial';ctx.fillText(scenes[sceneIndex]?.title||"Nova AI Explains",60,70);ctx.fillStyle='#222244';ctx.fillRect(60,130,620,340);ctx.fillStyle='#fff';ctx.font='bold 24px Arial';let txt=scenes[sceneIndex]?.text||"Type topic and press Generate";let words=txt.split(' '),line='',yy=180;for(let w of words){let test=line+w+' ';if(ctx.measureText(test).width>560){ctx.fillText(line,80,yy);line=w+' ';yy+=32;}else line=test;}ctx.fillText(line,80,yy);ctx.font='100px Arial';ctx.fillText(scenes[sceneIndex]?.emoji||"🇮🇳",760,320);let y=500+Math.sin(t/500)*6,x=920;ctx.beginPath();ctx.arc(x,y,90,0,Math.PI*2);ctx.fillStyle='#ff9ecf';ctx.fill();ctx.fillStyle='#ff2e88';ctx.beginPath();ctx.arc(x,y-20,90,Math.PI,Math.PI*1.9);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x-30,y,10,(t%3000<120?2:10),0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x+30,y,10,(t%3000<120?2:10),0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8b0000';ctx.beginPath();ctx.ellipse(x,y+45,20,isSpeaking?10:3,0,0,Math.PI*2);ctx.fill();requestAnimationFrame(draw);}requestAnimationFrame(draw);
+async function generateVideo(){let prompt=document.getElementById('videoPrompt').value;document.getElementById('videoStatus').innerText="🤖 Writing script...";try{let ai=`Write YouTube script for "${prompt}". 4 scenes. Return ONLY JSON [{"title":"...","text":"...","emoji":"🇮🇳"}]`;let s=await askAI(ai);scenes=JSON.parse(s.match(/\[.*\]/s)[0]);}catch(e){scenes=[{title:"Indian History - Intro",text:"Hello friends! Today we travel through amazing Indian History.",emoji:"🇮🇳"},{title:"Ancient India",text:"India started with Indus Valley, one of oldest civilizations.",emoji:"🏛️"},{title:"Mughals & Freedom",text:"Mughals built Taj Mahal. Gandhi ji fought and India got freedom in 1947.",emoji:"🕊️"},{title:"Modern India",text:"Today India is largest democracy. Like and Subscribe!",emoji:"🚀"}];}document.getElementById('scriptBox').innerText=scenes.map((s,i)=>`Scene ${i+1}: ${s.title}\n${s.text}\n`).join("\n");document.getElementById('videoStatus').innerText="✅ Ready! Press Record";sceneIndex=0;}
+function speak(){speechSynthesis.cancel();isSpeaking=true;scenes.forEach((s,i)=>{let u=new SpeechSynthesisUtterance(s.text);u.onstart=()=>{sceneIndex=i;subtitleEl.innerText=s.text;};u.onend=()=>{if(i===scenes.length-1){isSpeaking=false;subtitleEl.innerText="";}};speechSynthesis.speak(u);});}
+function startRecording(){if(!scenes.length)return alert("Generate first!");chunks=[];let stream=canvas.captureStream(30);recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data)};recorder.onstop=()=>{let b=new Blob(chunks,{type:'video/webm'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nova-video.webm';a.click();};recorder.start();speak();}
+function stopRecording(){if(recorder)recorder.stop();speechSynthesis.cancel();isSpeaking=false;}
+</script>
+</body>
+</html>
