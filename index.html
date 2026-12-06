@@ -2,235 +2,248 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nova AI - Chat + Animated Video</title>
+<title>Nova AI — Chat & Animated Video Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-body{background:#0f0f1a;color:#fff}
-.app{display:flex;height:100vh}
-.sidebar{width:290px;background:#151524;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;flex-shrink:0}
-.logo{font-size:24px;font-weight:800}
-button,.tab{padding:12px;border:none;border-radius:10px;font-weight:700;cursor:pointer}
-#newChatBtn{background:#00e5ff;color:#000}
-.tab{background:#222244;color:#fff}.tab.active{background:#ff2e88}
-.settings{background:#0f0f1a;border:2px solid #00e5ff;padding:12px;border-radius:10px}
-.settings input,.settings select{width:100%;padding:11px;margin-top:6px;border-radius:8px;border:1px solid #333;background:#1e1e30;color:#fff}
-.settings a{display:block;color:#00e5ff;font-size:13px;margin-top:7px;text-decoration:none}
-.chat-area{flex:1;display:flex;flex-direction:column;min-width:0}
-header{padding:12px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
-#menuBtn{display:none;width:42px;height:42px;border-radius:8px;background:#00e5ff;font-size:20px}
-.chat-box{flex:1;overflow-y:auto;padding:20px;max-width:900px;width:100%;margin:0 auto}
-.welcome{text-align:center;margin-top:50px}.welcome h1{font-size:38px}.welcome h1 span{color:#00e5ff}.welcome p{color:#aaa;margin:12px}
-.msg{margin:12px 0;display:flex}.msg.user{justify-content:flex-end}
-.bubble{max-width:80%;padding:13px 15px;border-radius:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
-.msg.user .bubble{background:#00e5ff;color:#000}.msg.ai .bubble{background:#1e1e30}
-.input-area{max-width:900px;width:100%;margin:0 auto;padding:12px;display:flex;gap:8px}
-#userInput{flex:1;padding:13px;border-radius:12px;border:1px solid #333;background:#1e1e30;color:#fff;resize:none;outline:none}
-#sendBtn{width:50px;height:50px;border-radius:50%;background:#00e5ff;font-size:20px}
-#stage{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;position:relative;overflow:hidden;display:none}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui,sans-serif}
+:root{--bg:#0a0a12;--card:#151524;--card2:#1c1c30;--line:#262640;--pri:#7c5cff;--pri2:#00e5ff;--pink:#ff2e88;--text:#fff;--mut:#9a9ab0}
+body{background:var(--bg);color:var(--text)}
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(15,15,26,.9);position:sticky;top:0;z-index:50;backdrop-filter:blur(10px)}
+.logo{font-weight:800;font-size:20px}.logo span{background:linear-gradient(90deg,#7c5cff,#00e5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topbar button{padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:#fff;cursor:pointer;font-weight:600}
+.app{display:flex;height:calc(100vh - 56px)}
+.sidebar{width:300px;background:#10101d;border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.sidebar h3{font-size:13px;color:var(--mut);letter-spacing:.5px}
+.navbtn{padding:12px;border-radius:12px;border:none;background:var(--card);color:#fff;text-align:left;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+.navbtn.active{background:linear-gradient(90deg,#7c5cff,#00e5ff);color:#fff}
+.keybox{background:linear-gradient(180deg,#1c1c30,#141423);border:1px solid #7c5cff66;padding:14px;border-radius:14px}
+.keybox label{font-size:13px;font-weight:700}
+.keybox input,.keybox select{width:100%;padding:11px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:#0a0a12;color:#fff;outline:none}
+.keybox input:focus{border-color:#00e5ff}
+.keybox a{display:block;color:#00e5ff;font-size:12px;margin-top:7px;text-decoration:none}
+.badge{display:inline-block;background:#00ff8833;color:#00ff88;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.chat{flex:1;overflow-y:auto;padding:22px;max-width:860px;width:100%;margin:0 auto}
+.hero{text-align:center;margin:28px 0 20px}
+.hero h1{font-size:44px;line-height:1.1}.hero h1 span{background:linear-gradient(90deg,#7c5cff,#00e5ff,#ff2e88);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--mut);margin:12px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chips button{padding:9px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:#fff;cursor:pointer}
+.msg{display:flex;gap:10px;margin:14px 0;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#00e5ff);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.msg.user{flex-direction:row-reverse}
+.bubble{max-width:78%;padding:13px 15px;border-radius:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word;font-size:15px}
+.msg.user .bubble{background:#7c5cff;border-bottom-right-radius:4px}
+.msg.ai .bubble{background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.composer{max-width:860px;width:100%;margin:0 auto;padding:14px;display:flex;gap:10px;align-items:flex-end}
+.composer textarea{flex:1;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:#fff;resize:none;outline:none;max-height:120px}
+.send{width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,#7c5cff,#00e5ff);font-size:20px;cursor:pointer;color:#fff}
+.hint{text-align:center;color:#666;font-size:12px;padding-bottom:10px}
+/* VIDEO STUDIO */
+.video-wrap{display:none}
+.video-wrap.show{display:block}
+.stage{width:100%;aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.5);border:1px solid var(--line)}
 #videoCanvas{width:100%;height:100%;display:block}
-#subtitle{position:absolute;bottom:15px;left:0;right:0;text-align:center;font-weight:700;font-size:22px;text-shadow:2px 2px 6px #000;padding:0 20px}
-.video-controls{display:none;gap:8px;flex-direction:column;margin-top:10px}
-.video-controls input,.video-controls select{width:100%;padding:11px;border-radius:8px;border:1px solid #333;background:#1e1e30;color:#fff}
-@media(max-width:700px){#menuBtn{display:block}.sidebar{position:fixed;left:-310px;top:0;bottom:0;z-index:100}.sidebar.open{left:0}.welcome h1{font-size:30px}}
+#subtitle{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-weight:700;font-size:22px;text-shadow:2px 2px 8px #000;padding:0 20px}
+.vcontrols{display:grid;gap:10px;margin-top:14px}
+.vcontrols input,.vcontrols select{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:#fff}
+.vrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vbtn{padding:14px;border:none;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px}
+.vbtn.pri{background:linear-gradient(90deg,#7c5cff,#00e5ff);color:#fff}
+.vbtn.green{background:#00ff88;color:#000}
+.vbtn.dark{background:var(--card);color:#fff;border:1px solid var(--line)}
+.script{margin-top:12px;background:var(--card);border:1px solid var(--line);padding:14px;border-radius:14px;white-space:pre-wrap;line-height:1.6;font-size:14px}
+#menuBtn{display:none}
+@media(max-width:760px){.sidebar{position:fixed;left:-320px;top:56px;bottom:0;z-index:100;box-shadow:10px 0 30px rgba(0,0,0,.5);transition:.3s}.sidebar.open{left:0}#menuBtn{display:block}.hero h1{font-size:32px}.bubble{max-width:88%}.vrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<div class="topbar">
+<div style="display:flex;gap:10px;align-items:center"><button id="menuBtn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><div class="logo">✨ Nova <span>AI</span></div><span class="badge">● Online</span></div>
+<div><button onclick="showTab('chat')">💬 Chat</button> <button onclick="showTab('video')" style="background:linear-gradient(90deg,#7c5cff,#00e5ff);border:none;color:#fff">🎬 Create Video</button></div>
+</div>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-<div class="logo">✨ Nova AI</div>
-<button id="newChatBtn" onclick="location.reload()">+ New Chat</button>
-<button class="tab active" id="tabChat" onclick="showTab('chat')">💬 Chat</button>
-<button class="tab" id="tabVideo" onclick="showTab('video')">🎬 Create Video</button>
-<div class="settings">
-<label>🔑 PASTE YOUR FREE KEY HERE</label>
-<input type="password" id="apiKeyInput" placeholder="Gemini Key - paste here">
+<button class="navbtn active" id="navChat" onclick="showTab('chat')">💬 &nbsp; AI Chat</button>
+<button class="navbtn" id="navVideo" onclick="showTab('video')">🎬 &nbsp; Video Studio</button>
+<button class="navbtn" onclick="location.reload()">➕ &nbsp; New Chat</button>
+<h3>🔑 API KEYS</h3>
+<div class="keybox">
+<label>Paste Gemini Key Here</label>
+<input type="password" id="apiKeyInput" placeholder="Paste Gemini Key">
 <input type="password" id="groqKeyInput" placeholder="Groq Key (optional)">
 <input type="password" id="openRouterKeyInput" placeholder="OpenRouter Key (optional)">
-<select id="modelSelect"><option value="auto">Auto Fallback</option><option value="gemini">Gemini</option><option value="groq">Groq Fast</option><option value="openrouter">OpenRouter</option></select>
-<a href="https://aistudio.google.com/apikey" target="_blank">Get Gemini Key Free →</a>
-<a href="https://console.groq.com/keys" target="_blank">Get Groq Key Free →</a>
-<small style="color:#aaa">Key saves automatically.</small>
+<select id="modelSelect"><option value="auto">Auto — Smart Fallback</option><option value="gemini">Gemini 3.8 Flash</option><option value="groq">Groq — Fastest</option><option value="openrouter">OpenRouter Free</option></select>
+<a href="https://aistudio.google.com/apikey" target="_blank">→ Get Gemini Key Free</a>
+<a href="https://console.groq.com/keys" target="_blank">→ Get Groq Key Free</a>
+<div style="font-size:12px;color:#9a9ab0;margin-top:8px">Key saves automatically in your browser only.</div>
 </div>
+<h3>✨ TRY</h3>
+<div class="chips" style="justify-content:flex-start"><button onclick="quick('Explain Solar System simply')">Solar System</button><button onclick="quick('Write HTML portfolio')">Portfolio</button><button onclick="quick('Business idea for students')">Business Idea</button></div>
 <div id="historyList"></div>
 </aside>
-<main class="chat-area">
-<header><button id="menuBtn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><span style="color:#00ff88">● Online</span><span id="modelBadge">Auto</span></header>
-<div id="chatBox" class="chat-box">
-<div class="welcome" id="welcome"><h1>Hello, I'm <span>Nova AI</span></h1><p>Chat like Meta AI + Create Animated YouTube Videos WITH VOICE.</p><p><button onclick="showTab('video')" style="background:#ff2e88;color:#fff">🎬 Create Video →</button></p></div>
-<div id="stage"><canvas id="videoCanvas" width="1280" height="720"></canvas><div id="subtitle"></div></div>
-<div class="video-controls" id="videoControls">
+
+<main class="main">
+<div class="chat" id="chatBox">
+<div id="chatView">
+<div class="hero" id="welcome"><h1>Hello, I'm <span>Nova AI</span></h1><p>Chat like Meta AI. Create animated YouTube videos with voice. 100% free.</p><div class="chips"><button onclick="quick('Explain AI in simple words')">Explain AI</button><button onclick="quick('Make a video of Indian History')">🎬 Indian History Video</button><button onclick="quick('Write Python calculator code')">Python Code</button></div></div>
+</div>
+<div id="videoView" class="video-wrap">
+<h2 style="margin:4px 0 10px">🎬 Video Studio — Animated Explainer</h2>
+<p style="color:#9a9ab0;font-size:14px;margin-bottom:12px">Type topic → Generate → Allow Mic → Record. Voice will be inside downloaded video.</p>
+<div class="stage"><canvas id="videoCanvas" width="1280" height="720"></canvas><div id="subtitle"></div></div>
+<div class="vcontrols">
 <input id="videoPrompt" value="Create a video of Solar System">
-<select id="avatarStyle"><option value="anime">Anime Girl</option><option value="anime-boy">Anime Boy</option><option value="human">Human Teacher</option></select>
-<select id="voiceLang"><option value="en">Voice: English</option><option value="hi">Voice: Hindi</option></select>
-<button onclick="generateVideo()" style="background:#00e5ff;color:#000">✨ 1. Generate Script</button>
-<button onclick="startRecording()" style="background:#00ff88;color:#000">🔴 2. Record + Speak & Download (WITH VOICE)</button>
-<button onclick="stopRecording()" style="background:#333;color:#fff">⏹️ Stop</button>
-<p id="videoStatus">Ready - Voice WILL be in downloaded video now</p><div id="scriptBox" style="background:#1e1e30;padding:12px;border-radius:10px;white-space:pre-wrap"></div>
+<div class="vrow"><select id="avatarStyle"><option value="anime">Anime Girl</option><option value="anime-boy">Anime Boy</option><option value="human">Human Teacher</option></select><select id="voiceLang"><option value="en-US">English Voice</option><option value="hi-IN">Hindi Voice</option></select></div>
+<button class="vbtn pri" onclick="generateVideo()">✨ 1. Generate Script</button>
+<button class="vbtn green" onclick="startRecording()">🔴 2. Allow Mic → Record & Download WITH VOICE</button>
+<button class="vbtn dark" onclick="stopRecording()">⏹️ Stop Recording</button>
+<p id="videoStatus" style="font-size:14px;color:#00ff88">Ready — Mic permission = Voice in video</p>
+<div class="script" id="scriptBox">Your script will appear here...</div>
 </div>
 </div>
-<div class="input-area"><textarea id="userInput" placeholder="Ask anything... or type create video" rows="1"></textarea><button id="sendBtn" onclick="send()">➤</button></div>
+</div>
+<div class="composer"><textarea id="userInput" placeholder="Ask Nova anything... or type 'create video'" rows="1"></textarea><button class="send" onclick="send()">➤</button></div>
+<p class="hint">Free • Gemini + Groq + OpenRouter • For video, allow Mic and keep volume 100%</p>
 </main>
 </div>
+
 <script>
-// ===== KEYS =====
+// KEYS
 let GEMINI_KEY=localStorage.getItem('gemini_key')||"",GROQ_KEY=localStorage.getItem('groq_key')||"",OPENROUTER_KEY=localStorage.getItem('openrouter_key')||"";
 document.getElementById('apiKeyInput').value=GEMINI_KEY;document.getElementById('groqKeyInput').value=GROQ_KEY;document.getElementById('openRouterKeyInput').value=OPENROUTER_KEY;
-document.getElementById('apiKeyInput').onchange=e=>{GEMINI_KEY=e.target.value;localStorage.setItem('gemini_key',GEMINI_KEY);alert("Key Saved! ✅")};
+document.getElementById('apiKeyInput').onchange=e=>{GEMINI_KEY=e.target.value;localStorage.setItem('gemini_key',GEMINI_KEY);alert("Key Saved ✅")};
 document.getElementById('groqKeyInput').onchange=e=>{GROQ_KEY=e.target.value;localStorage.setItem('groq_key',GROQ_KEY)};
 document.getElementById('openRouterKeyInput').onchange=e=>{OPENROUTER_KEY=e.target.value;localStorage.setItem('openrouter_key',OPENROUTER_KEY)};
 const chatBox=document.getElementById('chatBox'),userInput=document.getElementById('userInput');
-function showTab(t){document.getElementById('tabChat').classList.toggle('active',t==='chat');document.getElementById('tabVideo').classList.toggle('active',t==='video');document.getElementById('stage').style.display=t==='video'?'block':'none';document.getElementById('videoControls').style.display=t==='video'?'flex':'none';if(window.innerWidth<700)document.getElementById('sidebar').classList.remove('open');}
-function addMsg(role,text){let w=document.getElementById('welcome');if(w)w.remove();let d=document.createElement('div');d.className='msg '+role;d.innerHTML='<div class="bubble"></div>';d.querySelector('.bubble').innerText=text;chatBox.appendChild(d);chatBox.scrollTop=chatBox.scrollHeight;return d;}
+function showTab(t){
+  document.getElementById('chatView').style.display=t==='chat'?'block':'none';
+  document.getElementById('videoView').classList.toggle('show',t==='video');
+  document.getElementById('navChat').classList.toggle('active',t==='chat');
+  document.getElementById('navVideo').classList.toggle('active',t==='video');
+  if(window.innerWidth<760) document.getElementById('sidebar').classList.remove('open');
+}
+function quick(t){userInput.value=t;send();}
+function addMsg(role,text){
+  let w=document.getElementById('welcome'); if(w) w.remove();
+  let d=document.createElement('div'); d.className='msg '+role;
+  d.innerHTML=`<div class="avatar">${role==='user'?'🧑':'✨'}</div><div class="bubble"></div>`;
+  d.querySelector('.bubble').innerText=text;
+  document.getElementById('chatView').appendChild(d);
+  chatBox.scrollTop=chatBox.scrollHeight; return d;
+}
 async function callGemini(p){let r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${GEMINI_KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:"You are Nova AI.\nUser: "+p}]}]})});let d=await r.json();if(!r.ok)throw new Error("Gemini");return d.candidates[0].content.parts[0].text;}
 async function callGroq(p){let r=await fetch(`https://api.groq.com/openai/v1/chat/completions`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_KEY}`},body:JSON.stringify({model:"openai/gpt-oss-120b",messages:[{role:"user",content:p}]})});let d=await r.json();if(!r.ok)throw new Error("Groq");return d.choices[0].message.content;}
 async function callOpenRouter(p){let r=await fetch(`https://openrouter.ai/api/v1/chat/completions`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${OPENROUTER_KEY}`},body:JSON.stringify({model:"openrouter/free",messages:[{role:"user",content:p}]})});let d=await r.json();if(!r.ok)throw new Error("OR");return d.choices[0].message.content;}
 async function askAI(p){let m=document.getElementById('modelSelect').value;let tries=m==='gemini'?['gemini']:m==='groq'?['groq']:m==='openrouter'?['openrouter']:['gemini','groq','openrouter'];for(let t of tries){try{if(t==='gemini'&&GEMINI_KEY)return await callGemini(p);if(t==='groq'&&GROQ_KEY)return await callGroq(p);if(t==='openrouter'&&OPENROUTER_KEY)return await callOpenRouter(p);}catch(e){continue;}}return "⚠️ Tap ☰ and paste at least 1 free API key. Get Gemini: https://aistudio.google.com/apikey";}
-async function send(){let text=userInput.value.trim();if(!text)return;if(text.toLowerCase().includes("video")){addMsg('user',text);addMsg('ai',"🎬 Opening Video Studio...");showTab('video');userInput.value="";return;}addMsg('user',text);userInput.value="";let l=addMsg('ai','Thinking... ✨');let rep=await askAI(text);l.querySelector('.bubble').innerText=rep;}
+async function send(){let text=userInput.value.trim();if(!text)return;if(text.toLowerCase().includes("video")){addMsg('user',text);addMsg('ai',"🎬 Opening Video Studio...");showTab('video');userInput.value="";return;}showTab('chat');addMsg('user',text);userInput.value="";let l=addMsg('ai','Thinking... ✨');let rep=await askAI(text);l.querySelector('.bubble').innerText=rep;}
 userInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
 
-// ===== VIDEO - FULL ANIMATION + VOICE IN FILE =====
-let canvas=document.getElementById('videoCanvas'),ctx=canvas.getContext('2d'),subtitleEl=document.getElementById('subtitle'),scenes=[],sceneIndex=0,isSpeaking=false,recorder=null,chunks=[],audioCtx=null,audioDest=null,stars=[];
-for(let i=0;i<120;i++) stars.push({x:Math.random()*1280,y:Math.random()*720,r:Math.random()*2+0.5,s:Math.random()*1+0.3});
-
+// ===== VIDEO - FULL ANIMATION =====
+let canvas=document.getElementById('videoCanvas'),ctx=canvas.getContext('2d'),subtitleEl=document.getElementById('subtitle'),scenes=[],sceneIndex=0,isSpeaking=false,recorder=null,chunks=[],micStream=null,stars=[];
+for(let i=0;i<130;i++) stars.push({x:Math.random()*1280,y:Math.random()*720,r:Math.random()*2+0.5,s:Math.random()*1+0.3});
 function draw(t){
-  // Animated gradient background
-  let hue=(t/50)%360;
-  let g=ctx.createLinearGradient(0,0,1280,720); g.addColorStop(0,`hsl(${260+Math.sin(t/2000)*20},70%,18%)`); g.addColorStop(1,'#0f0f1a');
-  ctx.fillStyle=g; ctx.fillRect(0,0,1280,720);
-  // Moving stars
-  ctx.fillStyle='#fff';
-  stars.forEach(s=>{ s.y+=s.s; if(s.y>720) s.y=0; ctx.globalAlpha=0.7; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill(); });
-  ctx.globalAlpha=1;
-  // Orbiting planets - always moving
-  let cx=1080, cy=180;
-  ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.arc(cx,cy,70,0,Math.PI*2); ctx.stroke();
-  let ang=t/1200;
+  let g=ctx.createLinearGradient(0,0,1280,720); g.addColorStop(0,'#1a1440'); g.addColorStop(1,'#0a0a12'); ctx.fillStyle=g; ctx.fillRect(0,0,1280,720);
+  ctx.fillStyle='#fff'; stars.forEach(s=>{s.y+=s.s; if(s.y>720)s.y=0; ctx.globalAlpha=.75; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();}); ctx.globalAlpha=1;
+  let cx=1080,cy=170,ang=t/1100;
+  ctx.strokeStyle='rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(cx,cy,72,0,Math.PI*2); ctx.stroke();
   ctx.fillStyle='#ffcc00'; ctx.beginPath(); ctx.arc(cx,cy,28,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#4da6ff'; ctx.beginPath(); ctx.arc(cx+Math.cos(ang)*70, cy+Math.sin(ang)*70, 14,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#ff6b6b'; ctx.beginPath(); ctx.arc(cx+Math.cos(ang+2)*95, cy+Math.sin(ang+2)*95, 10,0,Math.PI*2); ctx.fill();
-
-  // Title with slide-in animation
-  let slide = Math.min(1,(t%4000)/600); // slide effect
-  ctx.fillStyle='#fff'; ctx.font='bold 44px Arial';
-  ctx.fillText((scenes[sceneIndex]?.title||"Nova AI Explains").slice(0,32), 60 - (1-slide)*40, 75);
-  ctx.fillStyle='#00e5ff'; ctx.font='20px Arial'; ctx.fillText("● NOVA VIDEO STUDIO  •  SUBSCRIBE", 60, 108);
-
-  // Text box - animated bounce
-  let bounce = Math.sin(t/400)*4;
-  ctx.fillStyle='rgba(34,34,68,0.95)'; ctx.fillRect(60,140+bounce,680,360);
-  ctx.fillStyle='#00e5ff'; ctx.fillRect(60,140+bounce,680,6);
+  ctx.fillStyle='#4da6ff'; ctx.beginPath(); ctx.arc(cx+Math.cos(ang)*72,cy+Math.sin(ang)*72,14,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ff6b6b'; ctx.beginPath(); ctx.arc(cx+Math.cos(ang+2)*96,cy+Math.sin(ang+2)*96,10,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='bold 44px Inter, Arial'; ctx.fillText((scenes[sceneIndex]?.title||"Nova AI Explains").slice(0,32),60,75);
+  ctx.fillStyle='#00e5ff'; ctx.font='18px Arial'; ctx.fillText("● NOVA VIDEO STUDIO  •  SUBSCRIBE",60,108);
+  let bounce=Math.sin(t/400)*4;
+  ctx.fillStyle='rgba(28,28,48,.96)'; ctx.fillRect(60,140+bounce,680,360);
+  ctx.fillStyle='#7c5cff'; ctx.fillRect(60,140+bounce,680,6);
   let txt=scenes[sceneIndex]?.text||"Type a topic like Solar System and press Generate Script!";
-  ctx.fillStyle='#fff'; ctx.font='bold 30px Arial';
-  let words=txt.split(' '),line='',yy=195+bounce;
-  for(let w of words){ let test=line+w+' '; if(ctx.measureText(test).width>600){ctx.fillText(line,85,yy); line=w+' '; yy+=42;} else line=test; }
-  ctx.fillText(line,85,yy);
-
-  // Big emoji - zoom + float
-  let scale=1+Math.sin(t/500)*0.08;
-  ctx.font=`${Math.floor(130*scale)}px Arial`;
-  ctx.fillText(scenes[sceneIndex]?.emoji||"🪐", 780, 340+Math.sin(t/600)*12);
-
-  // Avatar - jumping, blinking, talking
-  let ay = 520 + Math.abs(Math.sin(t/500))*12;
-  let ax = 950 + Math.sin(t/800)*8;
+  ctx.fillStyle='#fff'; ctx.font='bold 30px Arial'; let words=txt.split(' '),line='',yy=195+bounce;
+  for(let w of words){let test=line+w+' '; if(ctx.measureText(test).width>600){ctx.fillText(line,85,yy); line=w+' '; yy+=42;} else line=test;} ctx.fillText(line,85,yy);
+  let sc=1+Math.sin(t/500)*0.08; ctx.font=`${Math.floor(130*sc)}px Arial`; ctx.fillText(scenes[sceneIndex]?.emoji||"🪐",780,340+Math.sin(t/600)*12);
+  let ay=520+Math.abs(Math.sin(t/500))*12, ax=950+Math.sin(t/800)*8;
   ctx.beginPath(); ctx.arc(ax,ay,88,0,Math.PI*2); ctx.fillStyle='#ff9ecf'; ctx.fill();
   ctx.fillStyle='#ff2e88'; ctx.beginPath(); ctx.arc(ax,ay-22,88,Math.PI,Math.PI*1.9); ctx.fill();
-  // Eyes blink
-  let blink = (t%3000<130)?2:11;
-  ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(ax-28,ay,10,blink,0,0,Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(ax+28,ay,10,blink,0,0,Math.PI*2); ctx.fill();
-  // Mouth - big movement when speaking
-  ctx.fillStyle='#8b0000'; ctx.beginPath();
-  let mh = isSpeaking ? 12+Math.abs(Math.sin(t/90))*14 : 4;
-  ctx.ellipse(ax,ay+44,22,mh,0,0,Math.PI*2); ctx.fill();
-  // Body + waving hand
-  ctx.fillStyle='#00e5ff'; ctx.fillRect(ax-68,ay+95,136,110);
-  ctx.fillStyle='#fff'; ctx.font='bold 20px Arial'; ctx.fillText("NOVA AI",ax-36,ay+158);
-  ctx.fillStyle='#ff9ecf'; ctx.beginPath(); ctx.arc(ax+90, ay+80+Math.sin(t/300)*18, 18,0,Math.PI*2); ctx.fill();
-
-  // Progress + scene dots
-  ctx.fillStyle='#333'; ctx.fillRect(60,685,1160,10);
-  ctx.fillStyle='#00e5ff'; ctx.fillRect(60,685,1160*((sceneIndex+1)/Math.max(1,scenes.length)),10);
-  for(let i=0;i<scenes.length;i++){ ctx.fillStyle=i===sceneIndex?'#00e5ff':'#555'; ctx.beginPath(); ctx.arc(60+i*30,660,8,0,Math.PI*2); ctx.fill(); }
+  let blink=(t%3000<130)?2:11; ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(ax-28,ay,10,blink,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(ax+28,ay,10,blink,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#8b0000'; ctx.beginPath(); let mh=isSpeaking?12+Math.abs(Math.sin(t/90))*14:4; ctx.ellipse(ax,ay+44,22,mh,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#7c5cff'; ctx.fillRect(ax-68,ay+95,136,110); ctx.fillStyle='#fff'; ctx.font='bold 20px Arial'; ctx.fillText("NOVA AI",ax-36,ay+158);
+  ctx.fillStyle='#ff9ecf'; ctx.beginPath(); ctx.arc(ax+90,ay+80+Math.sin(t/300)*18,18,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#333'; ctx.fillRect(60,685,1160,10); ctx.fillStyle='#00e5ff'; ctx.fillRect(60,685,1160*((sceneIndex+1)/Math.max(1,scenes.length)),10);
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
 
-// CLEAN SCRIPT
 async function generateVideo(){
   let prompt=document.getElementById('videoPrompt').value;
   document.getElementById('videoStatus').innerText="🤖 Writing clean script...";
   try{
     let ai=`Topic: "${prompt}". Write 4 scenes. Each: title max 4 words, text ONLY spoken words max 22 words, simple, NO Voice-over, NO On-screen, NO *, NO quotes, emoji ONE matching topic. Return ONLY JSON [{"title":"...","text":"...","emoji":"..."}]`;
-    let s=await askAI(ai);
-    scenes=JSON.parse(s.match(/\[.*\]/s)[0]);
+    let s=await askAI(ai); scenes=JSON.parse(s.match(/\[.*\]/s)[0]);
     scenes=scenes.map(s=>{let t=s.text.replace(/Voice-over/gi,"").replace(/On-screen/gi,"").replace(/\*/g,"").replace(/"/g,"").replace(/\(.*?\)/g,"").trim(); t=t.split(" ").slice(0,24).join(" "); return {title:s.title.split(" ").slice(0,5).join(" "),text:t,emoji:s.emoji||"✨"};});
   }catch(e){
     if(prompt.toLowerCase().includes("solar")) scenes=[{title:"Solar System Tour",text:"Hello friends! Today we will explore our amazing Solar System together.",emoji:"🪐"},{title:"The Sun",text:"At the centre is the Sun. It gives light and heat to all planets.",emoji:"☀️"},{title:"Eight Planets",text:"Mercury Venus Earth Mars Jupiter Saturn Uranus Neptune. Eight planets revolve around Sun.",emoji:"🌍"},{title:"Our Earth",text:"Earth is our home. Only planet with life. Like and Subscribe!",emoji:"🚀"}];
     else scenes=[{title:"Let's Learn Together",text:"Hello friends! Today we will learn this topic in a simple and fun way.",emoji:"✨"},{title:"Main Idea",text:"This is the most important part. Listen carefully and remember this.",emoji:"💡"},{title:"Example",text:"Let me give you a simple example so you will never forget it.",emoji:"📚"},{title:"Thank You",text:"You learned something new today. Like and Subscribe for more videos!",emoji:"❤️"}];
   }
   document.getElementById('scriptBox').innerText=scenes.map((s,i)=>`Scene ${i+1}: ${s.title}\n${s.text} ${s.emoji}\n`).join("\n");
-  document.getElementById('videoStatus').innerText="✅ Script ready! Now press Record";
+  document.getElementById('videoStatus').innerText="✅ Script ready! Now press Record & Allow Mic";
   sceneIndex=0;
 }
 
-// ===== VOICE THAT GOES INTO VIDEO FILE =====
-// Uses free Google TTS MP3 + AudioContext so recorder captures it
-function speakOne(text, lang){
-  return new Promise((resolve)=>{
-    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(!audioDest) audioDest=audioCtx.createMediaStreamDestination();
-    let audio=new Audio();
-    audio.crossOrigin="anonymous";
-    // Google Translate TTS - free, no key
-    let q=encodeURIComponent(text);
-    audio.src=`https://translate.google.com/translate_tts?ie=UTF-8&q=${q}&tl=${lang}&client=tw-ob`;
-    let src=audioCtx.createMediaElementSource(audio);
-    src.connect(audioDest);
-    src.connect(audioCtx.destination); // also hear live
-    audio.onended=()=>{ resolve(); };
-    audio.onerror=()=>{ // Fallback to browser voice if Google blocked
-      let u=new SpeechSynthesisUtterance(text); u.lang=lang==='hi'?'hi-IN':'en-US'; u.onend=()=>resolve(); speechSynthesis.speak(u);
-    };
-    audioCtx.resume().then(()=> audio.play().catch(()=>{ let u=new SpeechSynthesisUtterance(text); u.onend=()=>resolve(); speechSynthesis.speak(u); }));
+// VOICE VIA SPEECH + MIC CAPTURE - THIS PUTS VOICE IN FILE
+function speakOne(text){
+  return new Promise(res=>{
+    speechSynthesis.cancel();
+    let u=new SpeechSynthesisUtterance(text);
+    u.lang=document.getElementById('voiceLang').value;
+    u.rate=1; u.pitch=1;
+    u.onend=()=>setTimeout(res,250);
+    u.onerror=()=>res();
+    speechSynthesis.speak(u);
   });
 }
 async function speakAll(){
   isSpeaking=true;
-  let lang=document.getElementById('voiceLang').value;
   for(let i=0;i<scenes.length;i++){
-    sceneIndex=i;
-    subtitleEl.innerText=scenes[i].text;
-    await speakOne(scenes[i].text, lang);
+    sceneIndex=i; subtitleEl.innerText=scenes[i].text;
+    await speakOne(scenes[i].text);
   }
   isSpeaking=false; subtitleEl.innerText="";
+  // Auto stop after speaking ends
+  if(recorder && recorder.state!=='inactive'){ setTimeout(()=>stopRecording(),500); }
 }
 
 async function startRecording(){
   if(!scenes.length) return alert("Press Generate Script first!");
-  // MUST click Allow if browser asks - this is what captures voice
-  try{ await navigator.mediaDevices.getUserMedia({audio:false}); }catch(e){}
-  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  if(!audioDest) audioDest=audioCtx.createMediaStreamDestination();
-  await audioCtx.resume();
+  document.getElementById('videoStatus').innerText="🎤 Please tap ALLOW for Microphone...";
+  try{
+    // MIC is the key - it captures speaker voice into video
+    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false},video:false});
+  }catch(e){
+    alert("Mic blocked! Voice will NOT come in video. Please Allow Mic in browser settings and try again. In Chrome: Tap lock icon → Site settings → Microphone → Allow");
+    return;
+  }
   chunks=[];
   let canvasStream=canvas.captureStream(30);
-  // COMBINE video + audio
-  let combined=new MediaStream([...canvasStream.getVideoTracks(), ...audioDest.stream.getAudioTracks()]);
+  // COMBINE: Canvas Video + Mic Audio
+  let combined=new MediaStream([...canvasStream.getVideoTracks(), ...micStream.getAudioTracks()]);
   let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm';
-  recorder=new MediaRecorder(combined,{mimeType:mime});
+  recorder=new MediaRecorder(combined,{mimeType:mime, audioBitsPerSecond:128000, videoBitsPerSecond:5000000});
   recorder.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
   recorder.onstop=()=>{
     let blob=new Blob(chunks,{type:'video/webm'});
     let url=URL.createObjectURL(blob);
-    let a=document.createElement('a'); a.href=url; a.download='nova-video-with-voice.webm'; a.click();
-    document.getElementById('videoStatus').innerText="✅ Downloaded WITH VOICE! Play it, you will hear voice.";
+    let a=document.createElement('a'); a.href=url; a.download='nova-video-WITH-VOICE.webm'; a.click();
+    document.getElementById('videoStatus').innerText="✅ Downloaded WITH VOICE! Play it with volume ON.";
+    if(micStream) micStream.getTracks().forEach(t=>t.stop());
   };
-  recorder.start();
-  document.getElementById('videoStatus').innerText="🔴 Recording WITH VOICE... Please don't mute. Wait till end.";
+  recorder.start(250);
+  document.getElementById('videoStatus').innerText="🔴 Recording WITH VOICE... Keep volume 100%, quiet room. Auto-stops at end.";
   speakAll();
 }
-function stopRecording(){ if(recorder&&recorder.state!=='inactive') recorder.stop(); isSpeaking=false; try{speechSynthesis.cancel();}catch(e){} }
+function stopRecording(){
+  if(recorder && recorder.state!=='inactive') recorder.stop();
+  isSpeaking=false; speechSynthesis.cancel();
+  if(micStream) micStream.getTracks().forEach(t=>t.stop());
+}
 </script>
 </body>
 </html>
